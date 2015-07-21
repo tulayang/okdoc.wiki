@@ -1,4 +1,4 @@
-* [typedesc](#typedesc)
+* [typedesc](#user-content-typedesc)
 
 typedesc
 ---------
