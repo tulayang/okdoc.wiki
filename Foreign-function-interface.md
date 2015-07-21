@@ -1,8 +1,11 @@
+Foreign function interface 
+===========================
+
 Nim 提供了工具可以生成 C C++(LLVM) Object-C JavaScript 代码，并且也可以在 Nim 程序中导入 C C++(LLVM) Object-C JavaScript 的库文件进行调用。
 
 import backends of C | LLVM C++ | Object C | JavaScript 
 
-* {.noDecl.}
+### {.noDecl.}
 
   告诉编译器为了 symbol 跟 C 的互操作性: 不在生成的 C 代码中，生成该 symbol 的声明:
 
@@ -12,7 +15,7 @@ import backends of C | LLVM C++ | Object C | JavaScript
 
   注意: LLVM 下不工作。 
 
-* {.header.}
+### {.header.}
 
   跟 {.noDecl.} 类似，指定 symbol 不会被声明，生成的代码使用 #include 代替。
 
@@ -20,7 +23,7 @@ import backends of C | LLVM C++ | Object C | JavaScript
 
   注意: LLVM 下不工作。   
 
-* {.importc.} {.importcpp.} {.importobjc.}
+### {.importc.} {.importcpp.} {.importobjc.}
 
   从 C 中导入一个 proc 或者 variable。 
       
@@ -30,13 +33,13 @@ import backends of C | LLVM C++ | Object C | JavaScript
       # 导入全部
       proc printf(formatstr : cstring) {.header : "<stdio.h>", importc, varargs.} 
 
-* {.exportc.}
+### {.exportc.}
 
   export a 类型type, a 变量variable, or a 过程procedure to C C++ ObjC JavaScript。枚举Enums and 常量constants can't be exported。
 
       proc callme(formatstr : cstring) {.exportc : "callMe", varargs.}
 
-* {.varargs.}
+### {.varargs.}
 
   只允许 procedures 和 procedure types 使用。最后一个参数可以作为变动参数。Nim 字符串值会被自动的转换到 C 字符串: 
 
@@ -44,7 +47,7 @@ import backends of C | LLVM C++ | Object C | JavaScript
 
       printf("hallo %s", "world") # "world" will be passed as C string
 
-* {.extern.}
+### {.extern.}
 
   格式化字符串字面值:
 
@@ -52,43 +55,43 @@ import backends of C | LLVM C++ | Object C | JavaScript
 
   导出到外部的名字变为 prefixp。
 
-* {.compile.}
+### {.compile.}
 
   编译和链接 C/C++ 源文件:
 
       {.compile : "myfile.cpp".}
 
-* {.link.}
+### {.link.}
 
   链接一个附加文件:
 
       {.link : "myfile.o".}  
 
-* {.incompleteStruct.}
+### {.incompleteStruct.}
 
   告诉编译器不使用 C 的 struct 和 sizeof :
 
-      type DIR* {.importc : "DIR", header : "<dirent.h>", final, pure, incompleteStruct.} = object
+      type DIR### {.importc : "DIR", header : "<dirent.h>", final, pure, incompleteStruct.} = object
 
-* {.bycopy.}
+### {.bycopy.}
 
   允许一个 object or tuple type，把类型作为值传递给 procs: 
 
       type Vector {.bycopy, pure.} = object
 
-* {.byref.}
+### {.byref.}
 
   允许一个 object or tuple type，把类型作为引用（隐式指针）传递给 procs。
 
-* {.union.}
+### {.union.}
 
   允许一个 object type，字段共享内存，映射到 C/C++ 的 union 而不是 struct。不能使用继承和 GC 内存管理。
 
-* {.packed.}
+### {.packed.}
 
   允许一个 object type，保证了 object 的字段们在内存中是连续的。在网络或者硬件驱动中存储数据包或者消息时，这是非常有用的。并且和 C 代码是互通的（C 的 struct 是字段连续的）。不能使用继承和 GC 内存管理（ref）。
 
-* {.unchecked.}
+### {.unchecked.}
 
   标记一个 named array 是 unchecked，对边界不做检查。当实现灵活数组时，是有用的。
 
@@ -107,7 +110,7 @@ import backends of C | LLVM C++ | Object C | JavaScript
           NI data[];
       } MySeq;
 
-* {.dynlib.}
+### {.dynlib.}
 
   一个 procedure or variable 可以从 dynamic library（Windows 的 .dll 文件，UNIX 的 lib*.so 文件） import 到 Nim 程序:
 
@@ -150,7 +153,7 @@ import backends of C | LLVM C++ | Object C | JavaScript
 
   当通过命令行 --app:lib 将文件编译成一个 dynamic library 时是非常有用的。
 
-* {.passC.}
+### {.passC.}
 
   给 C 编译器传递附加参数，也可以在编译时使用命令行 --passC:
 
@@ -160,7 +163,7 @@ import backends of C | LLVM C++ | Object C | JavaScript
 
       {.passC: gorge("pkg-config --cflags sdl").}
 
-* {.passL.}
+### {.passL.}
 
   给 linker 传递附加参数，也可以在编译时使用命令行 --passL:
 
@@ -170,19 +173,19 @@ import backends of C | LLVM C++ | Object C | JavaScript
 
       {.passL: gorge("pkg-config --libs sdl").}
 
-* {.stackTrace.}
+### {.stackTrace.}
 
   错误堆栈跟踪。
 
-* {.lineTrace.}
+### {.lineTrace.}
 
   错误堆栈跟踪。
 
-* {.debugger.}
+### {.debugger.}
 
   开启关闭 Embedded Nim Debugger。
 
-* {.breakpoint.}
+### {.breakpoint.}
 
   用来在 ENDB 添加断点。
 
