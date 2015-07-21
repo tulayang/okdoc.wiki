@@ -1,7 +1,4 @@
-Compiler Messages
-==================
-
-* [Global Procedure](global-procedure)
+* [Global Procedure](#user-content-global-procedure)
 * [{.magic.}](#user-content-magic)
 * [{.compilerproc.}](#user-content-compilerproc)
 * [{.deprecated.}](#user-content-deprecated)
