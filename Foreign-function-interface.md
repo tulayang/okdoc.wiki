@@ -1,31 +1,28 @@
-Foreign function interface 
-===========================
-
 Nim 提供了工具可以生成 C C++(LLVM) Object-C JavaScript 代码，并且也可以在 Nim 程序中导入 C C++(LLVM) Object-C JavaScript 的库文件进行调用。
 
 import backends of C | LLVM C++ | Object C | JavaScript 
 
-* [{.noDecl.}](#-nodecl-)
-* [{.header.}](#-header-)
-* [{.importc.} {.importcpp.} {.importobjc.}](#-importc-importcpp-importobjc-)
-* [{.exportc.}](#-exportc-)
-* [{.varargs.}](#-varargs-)
-* [{.extern.}](#-extern-)
-* [{.compile.}](#-compile-)
-* [{.link.}](#-link-)
-* [{.incompleteStruct.}](#-incompletestruct-)
-* [{.bycopy.}](#-bycopy-)
-* [{.byref.}](#-byref-)
-* [{.union.}](#-union-)
-* [{.packed.}](#-packed-)
-* [{.unchecked.}](#-unchecked-)
-* [{.dynlib.}](#-dynlib-)
-* [{.passC.}](#-passC-)
-* [{.passL.}](#-passL-)
-* [{.stackTrace.}](#-stacktrace-)
-* [{.lineTrace.}](#-linetrace-)
-* [{.debugger.}](#-debugger-)
-* [{.breakpoint.}](#-breakpoint-)
+* [{.noDecl.}](#user-content-nodecl)
+* [{.header.}](#user-content-header)
+* [{.importc.} {.importcpp.} {.importobjc.}](#user-content-importc-importcpp-importobjc)
+* [{.exportc.}](#user-content-exportc)
+* [{.varargs.}](#user-content-varargs)
+* [{.extern.}](#user-content-extern)
+* [{.compile.}](#user-content-compile)
+* [{.link.}](#user-content-link)
+* [{.incompleteStruct.}](#user-content-incompletestruct)
+* [{.bycopy.}](#user-content-bycopy)
+* [{.byref.}](#user-content-byref)
+* [{.union.}](#user-content-union)
+* [{.packed.}](#user-content-packed)
+* [{.unchecked.}](#user-content-unchecked)
+* [{.dynlib.}](#user-content-dynlib)
+* [{.passC.}](#user-content-passC)
+* [{.passL.}](#user-content-passL)
+* [{.stackTrace.}](#user-content-stacktrace)
+* [{.lineTrace.}](#user-content-linetrace)
+* [{.debugger.}](#user-content-debugger)
+* [{.breakpoint.}](#user-content-breakpoint)
 
 
 ### {.noDecl.}
