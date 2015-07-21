@@ -1,7 +1,32 @@
+Foreign function interface 
+===========================
 
 Nim 提供了工具可以生成 C C++(LLVM) Object-C JavaScript 代码，并且也可以在 Nim 程序中导入 C C++(LLVM) Object-C JavaScript 的库文件进行调用。
 
 import backends of C | LLVM C++ | Object C | JavaScript 
+
+* [{.noDecl.}](#-nodecl-)
+* [{.header.}](#-header-)
+* [{.importc.} {.importcpp.} {.importobjc.}](#-importc-importcpp-importobjc-)
+* [{.exportc.}](#-exportc-)
+* [{.varargs.}](#-varargs-)
+* [{.extern.}](#-extern-)
+* [{.compile.}](#-compile-)
+* [{.link.}](#-link-)
+* [{.incompleteStruct.}](#-incompletestruct-)
+* [{.bycopy.}](#-bycopy-)
+* [{.byref.}](#-byref-)
+* [{.union.}](#-union-)
+* [{.packed.}](#-packed-)
+* [{.unchecked.}](#-unchecked-)
+* [{.dynlib.}](#-dynlib-)
+* [{.passC.}](#-passC-)
+* [{.passL.}](#-passL-)
+* [{.stackTrace.}](#-stacktrace-)
+* [{.lineTrace.}](#-linetrace-)
+* [{.debugger.}](#-debugger-)
+* [{.breakpoint.}](#-breakpoint-)
+
 
 ### {.noDecl.}
 
