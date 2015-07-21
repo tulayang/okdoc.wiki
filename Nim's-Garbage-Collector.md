@@ -1,6 +1,3 @@
-Nim's Garbage Collector
-========================
-
 * [Introduction](#introduction)
 * [Cycle collector](#cycle-collector)
 * [Realtime support](#realtime-support)
