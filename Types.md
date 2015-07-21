@@ -1,6 +1,3 @@
-Types
-=======
-
 * [Array and sequence](#user-content-array-and-sequence)
 * [Open arrays and varargs](#user-content-open-arrays-and-varargs)
 * [Procedural type](#user-content-procedural-type)
