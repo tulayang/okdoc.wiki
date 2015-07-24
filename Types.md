@@ -1,6 +1,3 @@
-Types
-=======
-
 * [Ordinal types](#user-content-ordinal-types)
 * [Pre-defined integer types](#user-content-pre-defined-integer-types)
 * [Subrange types](#user-content-subrange-types)
