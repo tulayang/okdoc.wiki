@@ -1,4 +1,4 @@
-* [static[T]](#user-content-static-t-)
+* [static[T]](#user-content-statict)
 * [typedesc](#user-content-typedesc)
 
 static[T]
