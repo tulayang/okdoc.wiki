@@ -1,4 +1,4 @@
-A* [Move optimization](#user-content-move-optimization)
+* [Move optimization](#user-content-move-optimization)
 
 参数约束，也可以用于普通程序的参数，以限制普通重载解析:
 
