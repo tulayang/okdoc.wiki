@@ -11,11 +11,11 @@
 
 ### Global Procedure
 
-* declared(s:string)
+* declared(s:expr)
 
   可用于测试当前的库中，p 是否可用
 
-* define(s:string)
+* defined(s:expr)
 
   可用于测试当前的系统平台
 
