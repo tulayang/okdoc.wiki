@@ -11,7 +11,7 @@
 
 ## Encoding
 
-所有的　Nim 源文件采用 UTF-8 编码(或者是子集 ASCII) ，其他编码不支持。任何标准平台的行终结符都支持，比如 Unix 的 ASCII LF 字符 \n，Windows 的 ASCII CRLF 字符 \r\n，以及旧版的 Macintosh 机的 ASCII CR 字符 \r。所有这些行终结符在 Nim 中被平等对待，使用上没有平台区分。
+所有的 Nim 源文件采用 UTF-8 编码(或者是子集 ASCII) ，其他编码不支持。任何标准平台的行终结符都支持，比如 Unix 的 ASCII LF 字符 \n，Windows 的 ASCII CRLF 字符 \r\n，以及旧版的 Macintosh 机的 ASCII CR 字符 \r。所有这些行终结符在 Nim 中被平等对待，使用上没有平台区分。
 
 ## Indentation
 
