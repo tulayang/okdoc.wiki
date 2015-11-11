@@ -1,144 +1,307 @@
-* [Encoding](#user-content-encoding)
-* [Indentation](#user-content-indentation)
-* [Comments](#user-content-comments)
-* [Identifiers & Keywords](#user-content-identifiers-keywords)
-* [Identifier equality](#user-content-identifier-equality)
-* [String literals](#user-content-string-literals)
-* [Raw string literals](#user-content-raw-string-literals)
-* [Character literals](#user-content-character-literals)
-* [Numerical constants](#user-content-numerical-constants)
-* [Other tokens](#user-content-other-tokens)
 
-## Encoding
+> 源文件的编码
 
-所有的 Nim 源文件采用 UTF-8 编码(或者是子集 ASCII) ，其他编码不支持。任何标准平台的行终结符都支持，比如 Unix 的 ASCII LF 字符 \n，Windows 的 ASCII CRLF 字符 \r\n，以及旧版的 Macintosh 机的 ASCII CR 字符 \r。所有这些行终结符在 Nim 中被平等对待，使用上没有平台区分。
+> 所有的 Nim 源文件一律采用 UTF-8 编码，或者是其子集 ASCII 编码 ，其他编码不受支持。支持所有标准平台的行终结符，比如 Unix 的 ASCII LF、Windows 的 ASCII CRLF、以及旧版的 Macintosh 机的 ASCII CR。所有这些行终结符在 Nim 中被平等对待，在使用上没有平台区分。
 
-## Indentation
+> *译注： LF 通常是 '\n' 字符，CRLF 通常是 "\r\n"双字符，CR 通常是 '\r' 字符*
 
-Nim 是一个缩进敏感的语言，缩进只能由空格组成。1个字符的空格也能够提供缩进表达。Nim 只识别空格符，不识别制表符。
+<br />
 
-## Comments
+> 缩进
 
-Nim 使用 # 作为行注释，（似乎 Nim 并不提供块注释），使用 ## 作为文档注释。
+> Nim 是缩进敏感的语言，通过缩进的层次控制语言的逻辑结构。缩进只能使用空格符，不能使用制表符。
 
-    i = 0 # 注释
-    # 注释
-    # 注释
+> The indentation handling is implemented as follows: The lexer annotates the following token with the preceding number of spaces; indentation is not a separate token. This trick allows parsing of Nim with only 1 token of lookahead.
 
-## Identifiers & Keywords
+> The parser uses a stack of indentation levels: the stack consists of integers counting the spaces. The indentation information is queried at strategic places in the parser but ignored otherwise: The pseudo terminal IND{>} denotes an indentation that consists of more spaces than the entry at the top of the stack; IND{=} an indentation that has the same number of spaces. DED is another pseudo terminal that describes the action of popping a value from the stack, IND{>} then implies to push onto the stack.
 
-标识符由字母(UTF8)、数字、下划线组成，首字母必须是字母。双下划线 __ 是不允许的。下面的是保留字：
+> With this notation we can now easily define the core of the grammar: A block of statements (simplified example): 
 
-    addr and as asm atomic
-    bind block break
-    case cast concept const continue converter
-    defer discard distinct div do
-    elif else end enum except export
-    finally for from func
-    generic
-    if import in include interface is isnot iterator
-    let
-    macro method mixin mod
-    nil not notin
-    object of or out
-    proc ptr
-    raise ref return
-    shl shr static
-    template try tuple type
-    using
-    var
-    when while with without
-    xor
-    yield
+```md
+  ifStmt = 'if' expr ':' stmt
+           (IND{=} 'elif' expr ':' stmt)*
+           (IND{=} 'else' ':' stmt)?
 
-其中一部分当前并未使用，留待将来扩展。
+  simpleStmt = ifStmt / ...
 
-## Identifier equality
+  stmt = IND{>} stmt ^+ IND{=} DED  # list of statements
+       / simpleStmt                 # or a simple statement
+```
 
-Nim 不区分标识符的大小写，除了首字母，Nim 的标识符核心检测规则是这样的源码：
+<br />
 
-    proc sameIdentifier(a, b: string): bool =
-        a[0] == b[0] and a.replace("_", "").toLower == b.replace("_", "").toLower
+> 注释
 
-这意味着 foo，f_Oo，f_o_O，fOO 都是同一个标识符，但是跟 Foo 是不同的标识符。一般类型可以定义为首字母大写，这有助于编写这样的声明：
+> Comments start anywhere outside a string or character literal with the hash character #. Comments consist of a concatenation of comment pieces. A comment piece starts with # and runs until the end of the line. The end of line characters belong to the piece. If the next line only consists of a comment piece with no other tokens between it and the preceding one, it does not start a new comment:
+>
+```nim
+  i = 0     # This is a single comment over multiple lines.
+      # The scanner merges these two pieces.
+      # The comment continues here.
+```
 
-    var foo : Foo
+> Documentation comments are comments that start with two ##. Documentation comments are tokens; they are only allowed at certain places in the input file as they belong to the syntax tree!
 
-## String literals
+<br />
 
-字符串字面值使用双引号 "abc" 来表示，并且可以包含下列的转义序列：
+> 标识符和关键字
 
-    \n              newline
-    \r, \c          carriage return
-    \l              line feed
-    \f              form feed
-    \t              tabulator
-    \v              vertical tabulator
-    \\              backslash
-    \"              quotation mark
-    \'              apostrophe
-    \ '0'..'9'+     character with decimal value d; all decimal digits directly following are used for the character
-    \a              alert
-    \b              backspace
-    \e              escape [ESC]
-    \x HH           character with hex value HH; exactly two hex digits are allowed
+> 标识符是字母、数字、下划线组成的字符串，第一个必须是字母。双下划线 **__**是不允许的。当前任何数值 > 127 的非 ASCII 的 Unicode 字符被归为一个字母，可以用作标识符。
+>
+```md
+  letter ::= 'A'..'Z' | 'a'..'z' | '\x80'..'\xff'
+  digit ::= '0'..'9'
+  IDENTIFIER ::= letter ( ['_'] (letter | digit) )*
+``` 
 
-Nim 中的字符串也可以包含 8 位值，甚至全 0 （使用 0 填充空洞的二进制文件）。操作非二进制文件情况下，Nim 的字符串是 UTF8，这意味着此时一个字符并不是 8 位。
+> 下面的关键字是保留的，不能用作标识符：
+>
+```nim
+  addr and as asm atomic
+  bind block break
+  case cast concept const continue converter
+  defer discard distinct div do
+  elif else end enum except export
+  finally for from func
+  generic
+  if import in include interface is isnot iterator
+  let
+  macro method mixin mod
+  nil not notin
+  object of or out
+  proc ptr
+  raise ref return
+  shl shr static
+  template try tuple type
+  using
+  var
+  when while with without
+  xor
+  yield
+```
 
-## Triple quoted string literals 多行字符串文本 TRIPLESTR_LIT
+<br />
 
-Nim 使用3个双引号 """abc""" 来表示可以换行的文本，以提供可读的大段文本表示。
+> 标识符等价
 
-    """ ab
-    c
-    """
+> 根据下面的算法，两个标识符可以判定为定价的：
+>
+```nim
+  proc sameIdentifier(a, b: string): bool =
+      a[0] == b[0] and
+          a.replace(re"_|–", "").toLower == b.replace(re"_|–", "").toLower
+```
 
-## Raw string literals
+> 除了首字母是严格比较的，其余部分采用不严格比较。除了首字母，其余部分不存在大小写区分，下划线会被忽略。这表示 foo，f_Oo，f_o_O，fOO 都是等价的标识符。
 
-使用 r R 可以表示原始的字符串，内部的转义符将被忽略：
+> 首字母是区分大小写的，这样可以比较容易的避开 `var foo: Foo` 这种代码引起的歧义。
 
-    var s = r"C:\texts\text.txt"
+<br />
 
-如果不使用 r R，那么必须使用转义符：
+> 字符串值
 
-    var s = "C:\\texts\\text.txt"
+> 在语法中其节点符号是：**STR_LIT** 。
 
-也可以在内部包含双引号：
+> 字符串值使用双引号 **"** 进行包裹，可以包含下列转义字符：
+>
+<table>
+<tr>
+    <th>转义字符</th>
+    <th>描述</th>
+</tr>
+<tr>
+    <td>`\n`</td>
+    <td>新行符 newline</td>
+</tr>
+<tr>
+    <td>`\r`, `\c`</td>
+    <td>回车符 carriage return</td>
+</tr>
+<tr>
+    <td>`\l`</td>
+    <td>换行符 line feed</td>
+</tr>
+<tr>
+    <td>`\f`</td>
+    <td>换页符 form feed</td>
+</tr>
+<tr>
+    <td>`\t`</td>
+    <td>制表符 tabulator</td>
+</tr>
+<tr>
+    <td>`\v`</td>
+    <td>垂直制表符 vertical tabulator</td>
+</tr>
+<tr>
+    <td>`\\`</td>
+    <td>反斜杠 backslash</td>
+</tr>
+<tr>
+    <td>`\"`</td>
+    <td>双引号 quotation mark</td>
+</tr>
+<tr>
+    <td>`\'`</td>
+    <td>单引号 apostrophe</td>
+</tr>
+<tr>
+    <td>`\ '0'..'9'+`</td>
+    <td>十进制数值字符</td>
+</tr>
+<tr>
+    <td>`\a`</td>
+    <td>告警符 alert</td>
+</tr>
+<tr>
+    <td>`\b`</td>
+    <td>退格符 backspace</td>
+</tr>
+<tr>
+    <td>`\e`</td>
+    <td>取消符 escape [ESC]</td>
+</tr>
+<tr>
+    <td>`\x HH`</td>
+    <td>十六进制数值字符；刚好两个十六进制数字</td>
+</tr>
+</table>
 
-    echo r"a""b"                    # a"b
+> Nim 语言的字符串值可以包含任意的 8 位值，甚至全 0 。不过有些操作可能会把第一个二进制 0 作为结束符。
 
-但是 r"""" 是不被允许的。
+> *译注： var s = "a\0\0\0\0\0\0" 这是 6 个二进制 0 的字符串，该字符串长度是 7 。某些函数，特别是 C 语言中的一些，会将第一个 '\0' 作为字符串的终结符。*
 
-## Character literals
+<br />
 
-字符字面值使用单引号 'c' 来表示，并且可以包含字符串相同的转义字符（除了换行符 '\n'）：
+> 三引号字符串值
 
-    \r, \c          carriage return
-    \l              line feed
-    \f              form feed
-    \t              tabulator
-    \v              vertical tabulator
-    \\              backslash
-    \"              quotation mark
-    \'              apostrophe
-    \ '0'..'9'+     character with decimal value d; all decimal digits directly following are used for the character
-    \a              alert
-    \b              backspace
-    \e              escape [ESC]
-    \x HH           character with hex value HH; exactly two hex digits are allowed
+> 在语法中其节点符号是：**TRIPLESTR_LIT** 。
 
-不像字符串，字符并不是 UTF8 的字符，占用 1 字节内存（同 C 语言）。这样是为了性能，并且可以高效的提供 array[char, int] 或者 set[char] 这样的类型计算。Rune 类型用来操作 Unicode 字符，位于 [unicode module](http://nim-lang.org/docs/unicode.html)。 
+> 三引号字符串值使用 **"""** 包裹。可以在三引号字符串中包含多个行。和普通字符串值不同，语法解析器不对三引号字符串值中的字符进行转义，比如：
+>
+```nim
+  """"long string within quotes
+  Then""""
+```
+> 会被生成值
+>
+```nim
+  "long string within quotes\nThen"
+```
 
-## Numerical constants
+<br />
 
-数字表示：
+> 原生字符串值
 
+> 在语法中其节点符号是：**RSTR_LIT** 。
+
+> 原生字符串值是在字符串值前面加 **r** 或者 **R** 作为修饰符，对于这样的字符串值语法解析器也不进行转义。对于拼写 Windows 路径是很有帮助的：
+>
+```nim
+  var f = openFile(r"C:\texts\text.txt")  #  \t 不会被转义为制表符
+```
+
+> 也可以包裹一个双引号：
+```nim
+  r"a""b"
+```
+> 生成
+```nim
+  a"b
+```
+
+> **r"""** 和 **"""** 是等价的，所以 **r""""** 没什么意义。
+
+<br />
+
+> 通用原生字符串值
+
+> 在语法中其节点符号是：**GENERALIZED_STR_LIT, GENERALIZED_TRIPLESTR_LIT** 。
+
+> **identifier"string literal"** 表示一个通用原生字符串值，是 **identifier(r"string literal")** 的简写形式。通用原生字符串值常用于嵌入某些语言特性，比如正则表达式。
+
+> **identifier"""string literal"""** 也是存在的，是 **identifier("""string literal""")** 的简写形式。
+
+<br />
+
+> 字符值
+
+> 字符值使用单引号 **'** 包裹，也可以包含和字符串值相同的转义字符（除了新行符 '\n'，在某些平台该字符可能是一个宽字符，比如 CRLF）。
+
+<table>
+<tr>
+    <th>转义字符</th>
+    <th>描述</th>
+</tr>
+<tr>
+    <td>`\r`, `\c`</td>
+    <td>回车符 carriage return</td>
+</tr>
+<tr>
+    <td>`\l`</td>
+    <td>换行符 line feed</td>
+</tr>
+<tr>
+    <td>`\f`</td>
+    <td>换页符 form feed</td>
+</tr>
+<tr>
+    <td>`\t`</td>
+    <td>制表符 tabulator</td>
+</tr>
+<tr>
+    <td>`\v`</td>
+    <td>垂直制表符 vertical tabulator</td>
+</tr>
+<tr>
+    <td>`\\`</td>
+    <td>反斜杠 backslash</td>
+</tr>
+<tr>
+    <td>`\"`</td>
+    <td>双引号 quotation mark</td>
+</tr>
+<tr>
+    <td>`\'`</td>
+    <td>单引号 apostrophe</td>
+</tr>
+<tr>
+    <td>`\ '0'..'9'+`</td>
+    <td>十进制数值字符</td>
+</tr>
+<tr>
+    <td>`\a`</td>
+    <td>告警符 alert</td>
+</tr>
+<tr>
+    <td>`\b`</td>
+    <td>退格符 backspace</td>
+</tr>
+<tr>
+    <td>`\e`</td>
+    <td>取消符 escape [ESC]</td>
+</tr>
+<tr>
+    <td>`\x HH`</td>
+    <td>十六进制数值字符；刚好两个十六进制数字</td>
+</tr>
+</table>
+
+> 一个字符值占用一个字节，其并非是 Unicode 字符。这么设定是为了效率：根据多年开发经验，使用 Unicode 字符的程序经常需要手动操作；此外这样可以使 Nim 语言支持 **array[char, int]** 或者 **set[char]** 来实现某些高效的算法。Rune 类型用来定义 Unicode 字符，查看 unicode module 了解更多细节。
+
+<br />
+
+> 数字值
+
+> 数字值的规则如下：
+
+```md
     hexdigit = digit | 'A'..'F' | 'a'..'f'
     octdigit = '0'..'7'
     bindigit = '0'..'1'
     HEX_LIT = '0' ('x' | 'X' ) hexdigit ( ['_'] hexdigit )*
     DEC_LIT = digit ( ['_'] digit )*
-    OCT_LIT = '0o' octdigit ( ['_'] octdigit )*
+    OCT_LIT = '0' ('o' | 'c' | 'C') octdigit ( ['_'] octdigit )*
     BIN_LIT = '0' ('b' | 'B' ) bindigit ( ['_'] bindigit )*
 
     INT_LIT = HEX_LIT
@@ -146,103 +309,56 @@ Nim 使用3个双引号 """abc""" 来表示可以换行的文本，以提供可�
             | OCT_LIT
             | BIN_LIT
 
-    INT8_LIT  = INT_LIT ['\''] ('i' | 'I') '8'
+    INT8_LIT = INT_LIT ['\''] ('i' | 'I') '8'
     INT16_LIT = INT_LIT ['\''] ('i' | 'I') '16'
     INT32_LIT = INT_LIT ['\''] ('i' | 'I') '32'
     INT64_LIT = INT_LIT ['\''] ('i' | 'I') '64'
 
-    UINT_LIT   = INT_LIT ['\''] ('u' | 'U')
-    UINT8_LIT  = INT_LIT ['\''] ('u' | 'U') '8'
+    UINT_LIT = INT_LIT ['\''] ('u' | 'U')
+    UINT8_LIT = INT_LIT ['\''] ('u' | 'U') '8'
     UINT16_LIT = INT_LIT ['\''] ('u' | 'U') '16'
     UINT32_LIT = INT_LIT ['\''] ('u' | 'U') '32'
     UINT64_LIT = INT_LIT ['\''] ('u' | 'U') '64'
 
     exponent = ('e' | 'E' ) ['+' | '-'] digit ( ['_'] digit )*
     FLOAT_LIT = digit (['_'] digit)* (('.' (['_'] digit)* [exponent]) |exponent)
-    FLOAT32_LIT = HEX_LIT '\'' ('f'|'F') '32'
-                | (FLOAT_LIT | DEC_LIT | OCT_LIT | BIN_LIT) ['\''] ('f'|'F') '32'
-    FLOAT64_LIT = HEX_LIT '\'' ('f'|'F') '64'
-                | (FLOAT_LIT | DEC_LIT | OCT_LIT | BIN_LIT) ['\''] ('f'|'F') '64'
+    FLOAT32_SUFFIX = ('f' | 'F') ['32']
+    FLOAT32_LIT = HEX_LIT '\'' FLOAT32_SUFFIX
+                | (FLOAT_LIT | DEC_LIT | OCT_LIT | BIN_LIT) ['\''] FLOAT32_SUFFIX
+    FLOAT64_SUFFIX = ( ('f' | 'F') '64' ) | 'd' | 'D'
+    FLOAT64_LIT = HEX_LIT '\'' FLOAT64_SUFFIX
+                | (FLOAT_LIT | DEC_LIT | OCT_LIT | BIN_LIT) ['\''] FLOAT64_SUFFIX
+```
 
-如同上面看到的，数字可以包含下面线以提高可读性，比如：
+> 如同上面描述的，数字值可以使用下划线来增加可读性。整数和浮点数的值可以是十进制（无前缀）、二进制（前缀 **0b**）、八进制（前缀 **0o** 或者 **0c**）、十六进制（前缀 **0x**）。
 
-    1_000_000                     # 1000000
+> `0B0_10001110100_0000101001000111101011101111111011000101001101001001'f64` 根据 IEEE 浮点数规则，其值大约等于 `1.72826e35` 。
 
-数字包括：整数、带有小数的浮点数、二进制数(0b)、八进制数(0o)、十六进制数(0x)。
+> 数值受到边界检查影响，以使它们符合对应的数据类型。非十进制数值主要用于标志位和位模式，因此边界检查是基于位宽而不是值的范围。如果一个数值适合数据类型的位宽，就可以通过边界检查。比如 `0b10000000'u8 == 0x80'u8 == 128` 是允许的，但是 `0b10000000'i8 == 0x80'i8 == -1` 则会引起溢出。
 
-数字表示一般带有后缀声明，比如：
+<br />
 
-    100'int32
+> 操作符
 
-如果没有后缀声明，默认使用 int 类型：
+> Nim 语言允许用户定义操作符。操作符是下列字符的任意组合：
+>
+```nim
+  =     +     -     *     /     <     >
+  @     $     ~     &     %     |
+  !     ?     ^     .     :     \
+```
 
-    100                            # 100'int 
+> 这些关键字也同样是操作符： 
+> 
+```md
+  and   or   not   xor   shl   shr   div   mod   in   notin   is   isnot   of
+```
 
-如果数字包含可 E | e，则默认使用 float 类型：
+<br />
 
-    100e2                          # 100e2'float
+> 其他符号
 
-为了计数的方便，（当可以清晰的推断类型时），省略后缀声明是不错的选择。
-
-类型后缀是：
-
-    Type Suffix     Resulting type of literal
-    'i8             int8
-    'i16            int16
-    'i32            int32
-    'i64            int64
-    'u              uint
-    'u8             uint8
-    'u16            uint16
-    'u32            uint32
-    'u64            uint64
-    'f32            float32
-    'f64            float64
-
-浮点数也可以是二进制、八进制、十六进制的：
-
-    0b0_10001110100_0000101001000111101011101111111011000101001101001001'f64
-
-相当于 1.72826e35 （根据 IEEE 浮点数标准计算）。
-
-## Operators
-
-Nim 中可以定义自己的操作符。操作符可以是下面的任意组合：
-
-    =     +     -     *     /     <     >
-    @     $     ~     &     %     |
-    !     ?     ^     .     :     \
-
-下面的这些关键字也是操作符：
-
-    and or not xor shl shr div mod in notin is isnot of
-
-=, :, :: 不同于其他操作符，他们大多用来作为句法：
-
-    proc f(x : bool) =
-        if x == true :
-            echo "hello"
-
-`*` 用做两个用途：
-
-  * 乘法 
-
-        2 * 6
-
-  * 暴露模块接口（同 export） 
-
-        var x* = 1
-
-    类似于
-
-        var x = 1
-
-        export x
-
-## Other tokens
-
-其他符号包括：
-
-    `   (     )     {     }     [     ]     ,  ;   [.    .]  {.   .}  (.  .)
-
-.. 符号的优先级相对于其他符号要高。
+> 
+```md
+  `   (     )     {     }     [     ]     ,  ;   [.    .]  {.   .}  (.  .)
+```
